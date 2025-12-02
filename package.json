@@ -1,0 +1,25 @@
+{
+  "name": "discord-buildathon",
+  "version": "0.0.1",
+  "description": "",
+  "homepage": "https://github.com/elias4044/buildathon-discord-bot#readme",
+  "bugs": {
+    "url": "https://github.com/elias4044/buildathon-discord-bot/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/elias4044/buildathon-discord-bot.git"
+  },
+  "license": "MIT",
+  "author": "Elias, Faiz, OG",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "discord.js": "^14.25.1",
+    "dotenv": "^17.2.3",
+    "express": "^5.2.1"
+  }
+}
