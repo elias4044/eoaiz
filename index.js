@@ -10,7 +10,7 @@ import router from "./server/main.js";
 // Discord bot imports
 import { Client, GatewayIntentBits } from "discord.js";
 import { registerCommands } from "./bot/commandRegistrar.js";
-import { loadCommands, setupInteractionHandling } from "./bot/commandHandler.js";
+import { loadCommands, setupInteractionHandling, intereactionCreateHandler } from "./bot/commandHandler.js";
 
 // Variables
 const port = 3000;
@@ -33,6 +33,13 @@ client.once("clientReady", () => {
 await loadCommands(client);
 setupInteractionHandling(client);
 await registerCommands(clientId, guildId, token);
+
+// global temporary store of draft commands
+const drafts = new Map();
+
+client.on("interactionCreate", async interaction => {
+    await intereactionCreateHandler(interaction, drafts);
+});
 
 client.login(token);
 
