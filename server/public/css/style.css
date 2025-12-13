@@ -1,0 +1,401 @@
+@import url('https://fonts.googleapis.com/css2?family=Merriweather:ital,opsz,wght@0,18..144,300..900;1,18..144,300..900&display=swap');
+
+:root {
+  --bg: #1e1f22;
+  --card: #26272b;
+  --border: #2e2f33;
+  --muted: #c3c3cc;
+  --text: #f5f5f7;
+  --accent: #5865f2;
+  --radius: 10px;
+  --gap: 14px;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  font-family: Inter, system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  background-color: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--border);
+  border-radius: var(--radius);
+}
+
+input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  transition: all 0.15s ease;
+}
+
+
+
+/* --------------------
+   LAYOUT
+-------------------- */
+
+/* left sidebar (server list) */
+#servers {
+  width: 260px;
+  flex-shrink: 0;
+  height: 100%;
+  overflow-y: auto;
+  border-right: 1px solid #222;
+  padding: 10px;
+}
+
+/* main content */
+#main {
+  flex: 1;
+  height: 100%;
+  overflow-y: auto;
+  padding: 20px;
+}
+
+/* commands grid */
+#commands {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 15px;
+}
+
+@media (max-width: 800px) {
+  .main {
+    flex-direction: column;
+    padding: 12px;
+  }
+
+  #servers {
+    width: 100%;
+    height: auto;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+
+  #main {
+    padding: 12px;
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  button,
+  .btn {
+    min-height: 40px;
+  }
+
+  .modal {
+    width: 100%;
+    max-width: none;
+    border-radius: 0;
+  }
+}
+
+
+/* --------------------
+   TOPBAR
+-------------------- */
+.topbar {
+  height: 60px;
+  padding: 0 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+  background: #1c1d20;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand .logo {
+  width: 34px;
+  height: 34px;
+  background: var(--accent);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+}
+
+.brand h1 {
+  font-size: 22px;
+  margin: 0;
+  font-family: Merriweather, serif;
+}
+
+/* --------------------
+   BUTTONS
+-------------------- */
+.btn {
+  padding: 8px 16px;
+  background: var(--accent);
+  border-radius: var(--radius);
+  border: none;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, opacity 0.15s, transform 0.15s;
+}
+
+.btn:hover {
+  background: #4753d9;
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+.btn.ghost {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+
+.btn.ghost:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+/* --------------------
+   LAYOUT
+-------------------- */
+.main {
+  display: flex;
+  gap: 24px;
+  padding: 24px;
+  max-width: 1300px;
+  margin: 0 auto;
+}
+
+.sidebar {
+  width: 240px;
+}
+
+/* --------------------
+   SECTION TITLES
+-------------------- */
+.section h2 {
+  margin: 0 0 14px 0;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+/* --------------------
+   SERVER LIST
+-------------------- */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.server-item {
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--card);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.server-item:hover {
+  background: #2e2f35;
+}
+
+.server-item.active {
+  border-color: var(--accent);
+}
+
+/* --------------------
+   COMMAND CARDS GRID
+-------------------- */
+.content {
+  flex: 1;
+}
+
+.content-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+#serverTitle {
+  margin: 0;
+  font-size: 20px;
+}
+
+.grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  transition: transform 0.3s ease, border-color 0.3s ease;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+}
+
+.card h3 {
+  margin: 0 0 6px;
+}
+
+.card p {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.card-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.card .kv span {
+  display: block;
+  max-width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+
+/* --------------------
+   MODAL
+-------------------- */
+.modal-root {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+#modalRoot.show {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.modal {
+  background: #1f1f1f;
+  padding: 20px;
+  border-radius: 10px;
+  width: 100%;
+  max-width: 600px;
+  max-height: 90vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+
+.modal-root.show {
+  display: flex;
+}
+
+.modal {
+  width: 600px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  padding: 20px;
+  border-radius: var(--radius);
+}
+
+.form-row {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.col {
+  flex: 1;
+}
+
+.modal .title {
+  margin: 0 0 12px 0;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.cond-field {
+  margin-bottom: 12px;
+}
+
+label {
+  font-size: 12px;
+  margin-bottom: 4px;
+  color: var(--muted);
+}
+
+input:not([type="checkbox"]),
+textarea,
+select {
+  width: 100%;
+  padding: 10px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: #1b1c1f;
+  color: var(--text);
+}
+
+input:is([type="checkbox"], [type="radio"]) {
+  width: auto;
+  margin-right: 8px;
+}
+
+
+
+textarea {
+  resize: vertical;
+  min-height: 100px;
+}
+
+/* Empty state */
+.empty {
+  padding: 24px;
+  text-align: center;
+  opacity: 0.7;
+  border-radius: var(--radius);
+  background: #202124;
+}

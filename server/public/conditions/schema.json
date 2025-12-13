@@ -1,0 +1,94 @@
+{
+  "required_role": {
+    "type": "string",
+    "description": "User must have this role ID to run the command."
+  },
+
+  "min_account_age_days": {
+    "type": "number",
+    "description": "Minimum number of days the Discord account must be old."
+  },
+
+  "min_server_age_days": {
+    "type": "number",
+    "description": "Minimum number of days the user must have been in the server."
+  },
+
+  "deny_if_has_role": {
+    "type": "string",
+    "description": "If the user has this role ID, they are blocked."
+  },
+
+  "deny_bots": {
+    "type": "boolean",
+    "description": "If true, bot accounts cannot run this command."
+  },
+
+  "require_bot": {
+    "type": "boolean",
+    "description": "If true, only bot accounts can run this command."
+  },
+
+  "username_includes": {
+    "type": "string",
+    "description": "Username must include this text (case-insensitive)."
+  },
+
+  "require_nickname": {
+    "type": "boolean",
+    "description": "User must have a server nickname."
+  },
+
+  "must_be_booster": {
+    "type": "boolean",
+    "description": "User must be boosting the server."
+  },
+
+  "deny_roles_above_position": {
+    "type": "number",
+    "description": "Users with higher role position than this number are denied."
+  },
+
+  "joined_before_timestamp": {
+    "type": "number",
+    "description": "User must have joined before this UNIX timestamp (ms)."
+  },
+
+  "time_window": {
+    "type": "object",
+    "description": "Command can only run between these UTC times.",
+    "fields": {
+      "start": { "type": "string", "format": "HH:MM" },
+      "end": { "type": "string", "format": "HH:MM" }
+    }
+  },
+
+  "allowed_days": {
+    "type": "array",
+    "items": {
+      "type": "number",
+      "description": "0=Sunday, 1=Monday, ... 6=Saturday"
+    },
+    "description": "Which days of the week the command is allowed."
+  },
+
+  "user_cooldown_seconds": {
+    "type": "number",
+    "description": "Cooldown per-user in seconds."
+  },
+
+  "requires_reaction": {
+    "type": "object",
+    "description": "User must react to a specific message with a specific emoji.",
+    "fields": {
+      "message_id": {
+        "type": "string",
+        "description": "ID of the message to check reaction on."
+      },
+      "emoji": {
+        "type": "string",
+        "description": "Emoji required. Supports unicode and <:name:id>."
+      }
+    }
+  }
+}

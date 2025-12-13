@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Dashboard- EOAIZ</title>
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png">
+  <link rel="manifest" href="/assets/site.webmanifest">
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>EOAIZ</h1>
+    </div>
+
+    <div class="actions">
+      <button id="importBtn" class="btn ghost">Import JSON</button>
+      <button id="logoutBtn" class="btn">Logout</button>
+    </div>
+  </header>
+
+  <main class="main">
+    <aside class="sidebar">
+      <div class="section">
+        <h2>Your Servers</h2>
+        <div id="servers" class="list"></div>
+      </div>
+    </aside>
+
+    <section class="content">
+      <div class="content-header">
+        <h2 id="serverTitle">Select a server</h2>
+        <div>
+          <button id="newCmdBtn" class="btn" disabled>New Command</button>
+        </div>
+      </div>
+
+      <div id="commands" class="grid"></div>
+    </section>
+  </main>
+
+  <!-- Modal container -->
+  <div id="modalRoot" class="modal-root" aria-hidden="true"></div>
+
+  <script type="module" src="/js/api.js"></script>
+  <script type="module" src="/js/dashboard.js"></script>
+</body>
+
+</html>

@@ -1,14 +1,14 @@
 {
-  "name": "discord-buildathon",
+  "name": "eoaiz",
   "version": "0.0.1",
   "description": "",
-  "homepage": "https://github.com/elias4044/buildathon-discord-bot#readme",
+  "homepage": "https://github.com/elias4044/eoaiz#readme",
   "bugs": {
-    "url": "https://github.com/elias4044/buildathon-discord-bot/issues"
+    "url": "https://github.com/elias4044/eoaiz/issues"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/elias4044/buildathon-discord-bot.git"
+    "url": "git+https://github.com/elias4044/eoaiz.git"
   },
   "license": "MIT",
   "author": "Elias, Faiz, OG",
@@ -18,10 +18,13 @@
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "dependencies": {
+    "cookie-parser": "^1.4.7",
     "discord.js": "^14.25.1",
     "dotenv": "^17.2.3",
     "express": "^5.2.1",
+    "express-session": "^1.18.2",
     "firebase": "^12.6.0",
-    "firebase-admin": "^13.6.0"
+    "firebase-admin": "^13.6.0",
+    "jsonwebtoken": "^9.0.3"
   }
 }

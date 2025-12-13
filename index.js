@@ -1,10 +1,11 @@
 // Heres where all the main shit happends, discord and backend runs from here. Use the correct files for the correct job please :)
 
 // Load environment variables
-import 'dotenv/config'; 
+import 'dotenv/config';
 
 // Libraries
 import express from "express";
+import cookieParser from "cookie-parser";
 import router from "./server/main.js";
 
 // Discord bot imports
@@ -15,41 +16,54 @@ import { loadCommands, setupInteractionHandling, intereactionCreateHandler } fro
 // Variables
 const port = 3000;
 
+// Config
+const enableBot = false
+const enableWebServer = true
+
 // -----------------
 // Discord Bot Setup
 // -----------------
-const client = new Client({
-    intents: [GatewayIntentBits.Guilds]
-});
+if (enableBot) {
 
-const clientId = process.env.BOT_CLIENT_ID;
-const guildId = process.env.BUILDATHON_GUILD_ID;
-const token = process.env.BOT_TOKEN;
+    const client = new Client({
+        intents: [GatewayIntentBits.Guilds]
+    });
 
-client.once("clientReady", () => {
-    console.log(`Bot logged in as ${client.user.tag}`);
-});
+    const clientId = process.env.BOT_CLIENT_ID;
+    const guildId = process.env.BUILDATHON_GUILD_ID;
+    const token = process.env.BOT_TOKEN;
 
-await loadCommands(client);
-setupInteractionHandling(client);
-await registerCommands(clientId, guildId, token);
+    client.once("clientReady", () => {
+        console.log(`Bot logged in as ${client.user.tag}`);
+    });
 
-// global temporary store of draft commands
-const drafts = new Map();
+    await loadCommands(client);
+    setupInteractionHandling(client);
+    await registerCommands(clientId, guildId, token);
 
-client.on("interactionCreate", async interaction => {
-    await intereactionCreateHandler(interaction, drafts);
-});
+    // global temporary store of draft commands
+    const drafts = new Map();
 
-client.login(token);
+    client.on("interactionCreate", async interaction => {
+        await intereactionCreateHandler(interaction, drafts);
+    });
+
+    client.login(token);
+
+}
 
 // -----------------
 // Backend Setup
 // -----------------
-const app = express();
-app.use(express.json());
-app.use("/", router);
+if (enableWebServer) {
 
-app.listen(port, () => {
-    console.log(`Discord Buildathon listening on port ${port}`);
-});
+    const app = express();
+    app.use(express.json());
+    app.use(cookieParser());
+    app.use("/", router);
+
+    app.listen(port, () => {
+        console.log(`Discord Buildathon listening on port ${port}`);
+    });
+
+}
