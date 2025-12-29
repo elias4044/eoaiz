@@ -1,48 +1,161 @@
-// Heres where all the main shit happends, discord and backend runs from here. Use the correct files for the correct job please :)
+// index.js – application entrypoint
 
-// Load environment variables
-import 'dotenv/config'; 
+import 'dotenv/config';
 
-// Libraries
-import express from "express";
-import router from "./server/main.js";
+// Core
+import express from 'express';
+import cookieParser from 'cookie-parser';
+import cors from 'cors';
 
-// Discord bot imports
-import { Client, GatewayIntentBits } from "discord.js";
-import { registerCommands } from "./bot/commandRegistrar.js";
-import { loadCommands, setupInteractionHandling } from "./bot/commandHandler.js";
+// Internal
+import router from './server/main.js';
+import logger from './lib/logger.js';
+import { config, validateConfig } from './lib/config.js';
+import {
+  globalLimiter,
+  apiLimiter,
+  authLimiter,
+  commandsLimiter,
+} from './server/middleware/rateLimiter.js';
 
-// Variables
-const port = 3000;
+// Discord
+import { Client, GatewayIntentBits } from 'discord.js';
+import { registerCommands } from './bot/commandRegistrar.js';
+import {
+  loadCommands,
+  setupInteractionHandling,
+  intereactionCreateHandler,
+} from './bot/commandHandler.js';
 
-// -----------------
-// Discord Bot Setup
-// -----------------
-const client = new Client({
-    intents: [GatewayIntentBits.Guilds]
-});
+/* =========================
+   Bootstrap
+========================= */
 
-const clientId = process.env.BOT_CLIENT_ID;
-const guildId = process.env.BUILDATHON_GUILD_ID;
-const token = process.env.BOT_TOKEN;
+async function start() {
+  try {
+    validateConfig();
 
-client.once("clientReady", () => {
-    console.log(`Bot logged in as ${client.user.tag}`);
-});
+    if (config.enableBot) {
+      await startBot();
+    }
 
-await loadCommands(client);
-setupInteractionHandling(client);
-await registerCommands(clientId, guildId, token);
+    if (config.enableWebServer) {
+      startWebServer();
+    }
+  } catch (err) {
+    logger.fatal(err, 'Failed to start application');
+    process.exit(1);
+  }
+}
 
-client.login(token);
+start();
 
-// -----------------
-// Backend Setup
-// -----------------
-const app = express();
-app.use(express.json());
-app.use("/", router);
+/* =========================
+   Discord Bot
+========================= */
 
-app.listen(port, () => {
-    console.log(`Discord Buildathon listening on port ${port}`);
-});
+async function startBot() {
+  const client = new Client({
+    intents: [GatewayIntentBits.Guilds],
+  });
+
+  const {
+    BOT_CLIENT_ID,
+    BUILDATHON_GUILD_ID,
+    BOT_TOKEN,
+  } = process.env;
+
+  client.once('clientReady', () => {
+    logger.info(
+      { user: client.user.tag },
+      'Discord bot connected'
+    );
+  });
+
+  await loadCommands(client);
+  setupInteractionHandling(client);
+  await registerCommands(
+    BOT_CLIENT_ID,
+    BUILDATHON_GUILD_ID,
+    BOT_TOKEN
+  );
+
+  const drafts = new Map();
+
+  client.on('interactionCreate', async (interaction) => {
+    try {
+      await intereactionCreateHandler(interaction, drafts);
+    } catch (err) {
+      logger.error(err, 'Interaction handler failed');
+    }
+  });
+
+  await client.login(BOT_TOKEN);
+}
+
+/* =========================
+   Web Server
+========================= */
+
+function startWebServer() {
+  const app = express();
+
+  // Trust proxy (important for rate limiting behind reverse proxies)
+  app.set('trust proxy', 1);
+
+  // Request logging
+  app.use((req, res, next) => {
+    const start = Date.now();
+    res.on('finish', () => {
+      logger.info({
+        method: req.method,
+        path: req.originalUrl,
+        status: res.statusCode,
+        durationMs: Date.now() - start,
+        ip: req.ip,
+      });
+    });
+    next();
+  });
+
+  // CORS
+  app.use(
+    cors({
+      origin: (origin, cb) => {
+        if (!origin || config.corsOrigins.includes(origin)) {
+          cb(null, true);
+        } else {
+          cb(new Error('CORS blocked'));
+        }
+      },
+      credentials: true,
+    })
+  );
+
+  // Body parsing
+  app.use(express.json({ limit: config.jsonLimit }));
+  app.use(express.urlencoded({ extended: false, limit: config.urlencodedLimit }));
+  app.use(cookieParser());
+
+  // Rate limiting
+  app.use(globalLimiter);
+  app.use('/api', apiLimiter);
+  app.use('/api/auth', authLimiter);
+  app.use('/api/commands', commandsLimiter);
+
+  // Routes
+  app.use('/', router);
+
+  // Error handler (last)
+  app.use((err, req, res, _next) => {
+    logger.error(err, 'Unhandled request error');
+    res.status(500).json({ error: 'Internal server error' });
+  });
+
+  app.listen(config.port, () => {
+    logger.info(
+      { port: config.port, env: config.env },
+      'Web server listening'
+    );
+  });
+}
