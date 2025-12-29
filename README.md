@@ -12,17 +12,7 @@
 
   
 
-![Discord.js](https://img.shields.io/badge/discord.js-v14.25-7289da?style=flat-square&logo=discord)
-
-![Node.js](https://img.shields.io/badge/Node.js-≥18.0-339933?style=flat-square&logo=node.js)
-
-![Firebase](https://img.shields.io/badge/Firebase-latest-FFCA28?style=flat-square&logo=firebase)
-
-![License](https://img.shields.io/badge/License-MIT-blue?style=flat-square)
-
-![Status](https://img.shields.io/badge/Status-Active-brightgreen?style=flat-square)
-
-![Version](https://img.shields.io/badge/Version-0.5.0-blue?style=flat-square)
+![Discord.js](https://img.shields.io/badge/discord.js-v14.25-7289da?style=flat-square&logo=discord) ![Node.js](https://img.shields.io/badge/Node.js-≥18.0-339933?style=flat-square&logo=node.js) ![Firebase](https://img.shields.io/badge/Firebase-latest-FFCA28?style=flat-square&logo=firebase) ![License](https://img.shields.io/badge/License-MIT-blue?style=flat-square) ![Status](https://img.shields.io/badge/Status-Active-brightgreen?style=flat-square) ![Version](https://img.shields.io/badge/Version-0.5.0-blue?style=flat-square)
 
   
 
