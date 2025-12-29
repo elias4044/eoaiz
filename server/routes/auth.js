@@ -68,4 +68,9 @@ router.get("/callback", async (req, res) => {
     res.redirect("/dashboard");
 });
 
+router.get('/logout', (req, res) => {
+  res.clearCookie('auth_token', { path: '/' }); 
+  res.redirect('/');
+});
+
 export default router;

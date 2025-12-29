@@ -13,7 +13,8 @@ import {
     ButtonStyle,
     MessageFlags
 } from "discord.js";
-import { createCommand } from "./functions/commands.js";
+import { createCommand, getCommands } from "./functions/commands.js";
+import { evaluateConditions } from "./conditions/evaluator.js";
 import {
     cleanEmbed,
     successEmbed,
@@ -21,7 +22,8 @@ import {
     selectMenu,
     button,
     buttonRow,
-    confirmCancelRow
+    confirmCancelRow,
+    warnEmbed
 } from "./components/components.js";
 
 export async function loadCommands(client) {
@@ -93,6 +95,59 @@ export async function intereactionCreateHandler(interaction, drafts) {
         });
 
         return showCommandBuilder(interaction, drafts.get(interaction.user.id));
+    }
+
+    // ---------------------------------------------------
+    // Step 1.5: Handle quickrun command selection
+    // ---------------------------------------------------
+    if (interaction.isStringSelectMenu() && interaction.customId.startsWith("quickrun_select_")) {
+        const commandName = interaction.values[0];
+
+        // Defer the reply for potential long-running operations
+        await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+
+        const serverId = interaction.guildId;
+        const result = await getCommands(serverId);
+
+        if (!result.success) {
+            return interaction.editReply({ embeds: [errorEmbed("Failed to load commands.")] });
+        }
+
+        const cmd = result.commands.find(c => c.name === commandName);
+        if (!cmd) {
+            return interaction.editReply({ embeds: [errorEmbed(`Command **${commandName}** not found.`)] });
+        }
+
+        // Evaluate conditions
+        const evalRes = await evaluateConditions(interaction, cmd.conditions);
+
+        if (!evalRes.success) {
+            return interaction.editReply({ embeds: [warnEmbed(`Condition failed: ${evalRes.reason}`)] });
+        }
+
+        // Handle reward role if applicable
+        if (cmd.reward && cmd.reward.role_id) {
+            try {
+                const role = await interaction.guild.roles.fetch(cmd.reward.role_id);
+
+                if (!role) {
+                    return interaction.editReply({ embeds: [warnEmbed("Reward role doesn't exist!")] });
+                }
+
+                // Check if bot can manage this role
+                const botRole = interaction.guild.members.me.roles.highest;
+                if (role.position >= botRole.position) {
+                    return interaction.editReply({ embeds: [warnEmbed(`Reward role is too high. Bot's highest role: <@&${botRole.id}>`)] });
+                }
+
+                await interaction.member.roles.add(cmd.reward.role_id);
+            } catch (e) {
+                console.error("Role add error:", e);
+                return interaction.editReply({ embeds: [warnEmbed(`Conditions passed, but couldn't add role: ${e.message}`)] });
+            }
+        }
+
+        return interaction.editReply({ embeds: [successEmbed(`🟢 Command **${commandName}** executed successfully!`)] });
     }
 
     // ---------------------------------------------------

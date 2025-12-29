@@ -40,7 +40,7 @@ async function checkAuth() {
     } else {
         heroCTAText.textContent = 'Get Started';
         heroCTA.onclick = () => {
-            window.location.href = '/auth/discord';
+            window.location.href = '/login';
         };
     }
     
@@ -205,6 +205,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
     });
 });
+    
 
 // Add ripple animation
 const style = document.createElement('style');

@@ -1,6 +1,6 @@
 {
   "name": "eoaiz",
-  "version": "0.0.1",
+  "version": "0.5.0",
   "description": "",
   "homepage": "https://github.com/elias4044/eoaiz#readme",
   "bugs": {
@@ -19,12 +19,17 @@
   },
   "dependencies": {
     "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
     "discord.js": "^14.25.1",
     "dotenv": "^17.2.3",
     "express": "^5.2.1",
-    "express-session": "^1.18.2",
+    "express-rate-limit": "^8.2.1",
+    "express-validator": "^7.3.1",
     "firebase": "^12.6.0",
     "firebase-admin": "^13.6.0",
-    "jsonwebtoken": "^9.0.3"
+    "jsonwebtoken": "^9.0.3",
+    "pino": "^10.1.0",
+    "pino-http": "^11.0.0",
+    "pino-pretty": "^13.1.3"
   }
 }

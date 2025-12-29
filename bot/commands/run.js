@@ -1,60 +1,60 @@
 // bot/commands/run.js
-import { SlashCommandBuilder } from "discord.js";
+import { SlashCommandBuilder, StringSelectMenuBuilder, ActionRowBuilder, MessageFlags } from "discord.js";
 import { getCommands } from "../functions/commands.js";
 import { evaluateConditions } from "../conditions/evaluator.js";
+import { cleanEmbed, successEmbed, errorEmbed, warnEmbed } from "../components/components.js";
 
 export const data = new SlashCommandBuilder()
     .setName("run")
-    .setDescription("Runs a custom command.")
-    .addStringOption(option =>
-        option.setName("command")
-            .setDescription("The command to run")
-            .setRequired(true)
-    );
-
+    .setDescription("Run a custom command using a dropdown menu.");
 
 export async function execute(interaction) {
     const serverId = interaction.guildId;
-    const name = interaction.options.getString("command");
 
+    // Load commands
     const result = await getCommands(serverId);
-    if (!result.success) {
-        return interaction.reply("❌ Failed to load commands.");
+    if (!result.success || !result.commands || result.commands.length === 0) {
+        return interaction.reply({
+            embeds: [errorEmbed("No custom commands found on this server. Create one with `/create`!")],
+            flags: MessageFlags.Ephemeral
+        });
     }
 
-    const cmd = result.commands.find(c => c.name === name);
-    if (!cmd) {
-        return interaction.reply(`❌ Command **${name}** not found.`);
-    }
+    const commands = result.commands;
 
-    // evaluate
-    const evalRes = await evaluateConditions(interaction, cmd.conditions);
+    // Create dropdown options - limit to 25 (Discord limit)
+    const options = commands.slice(0, 25).map(cmd => ({
+        label: cmd.name,
+        description: cmd.description ? cmd.description.substring(0, 100) : "No description",
+        value: cmd.name
+    }));
 
-    if (!evalRes.success) {
-        return interaction.reply(`❌ Condition failed: ${evalRes.reason}`);
-    }
+    // Create the select menu
+    const selectMenu = new StringSelectMenuBuilder()
+        .setCustomId(`quickrun_select_${interaction.user.id}`)
+        .setPlaceholder("🔍 Select a command to run...")
+        .addOptions(options);
 
-    // reward role?
-    if (cmd.reward && cmd.reward.role_id) {
-        try {
-            const role = await interaction.guild.roles.fetch(cmd.reward.role_id);
-            
-            if (!role) {
-                return interaction.reply("⚠️ Reward role doesn't exist!");
+    const actionRow = new ActionRowBuilder().addComponents(selectMenu);
+
+    // Create an embed with command info
+    const embed = cleanEmbed({
+        title: "Command Runner",
+        description: `Choose a command from the dropdown below to execute it.`,
+        color: 0x5865f2,
+        fields: [
+            {
+                name: "Available Commands",
+                value: `${commands.length} command${commands.length !== 1 ? "s" : ""} available`,
+                inline: true
             }
+        ],
+        footer: `Click the dropdown to get started!`
+    });
 
-            // Check if bot can manage this role
-            const botRole = interaction.guild.members.me.roles.highest;
-            if (role.position >= botRole.position) {
-                return interaction.reply(`⚠️ Reward role is too high. Bot's highest role: <@&${botRole.id}>`);
-            }
-
-            await interaction.member.roles.add(cmd.reward.role_id);
-        } catch (e) {
-            console.error("Role add error:", e);
-            return interaction.reply(`⚠️ Conditions passed, but couldn't add role: ${e.message}`);
-        }
-    }
-
-    return interaction.reply(`Command **${name}** executed successfully!`);
+    return interaction.reply({
+        embeds: [embed],
+        components: [actionRow],
+        flags: MessageFlags.Ephemeral
+    });
 }

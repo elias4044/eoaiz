@@ -4,7 +4,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Dashboard- EOAIZ</title>
+  <title>Dashboard - EOAIZ</title>
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png">
@@ -15,11 +15,22 @@
 <body>
   <header class="topbar">
     <div class="brand">
-      <h1>EOAIZ</h1>
+      <div class="logo"> <svg width="40" height="40" viewBox="0 0 32 32" fill="none">
+          <rect width="32" height="32" rx="8" fill="url(#logo-gradient)" />
+          <path d="M16 8L20 16L16 24L12 16L16 8Z" fill="white" />
+          <defs>
+            <linearGradient id="logo-gradient" x1="0" y1="0" x2="32" y2="32">
+              <stop offset="0%" stop-color="#667eea" />
+              <stop offset="100%" stop-color="#764ba2" />
+            </linearGradient>
+          </defs>
+        </svg></div>
+      <h1><a href="/" style="text-decoration: none; color: inherit;">EOAIZ</a></h1>
     </div>
 
-    <div class="actions">
-      <button id="importBtn" class="btn ghost">Import JSON</button>
+    <div class="actions" style="display: flex; gap: 12px;">
+      <img class="avatar">
+      <button id="importBtn" class="btn ghost"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-import-icon lucide-import"><path d="M12 3v12"/><path d="m8 11 4 4 4-4"/><path d="M8 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-4"/></svg> Import</button>
       <button id="logoutBtn" class="btn">Logout</button>
     </div>
   </header>
@@ -28,16 +39,16 @@
     <aside class="sidebar">
       <div class="section">
         <h2>Your Servers</h2>
-        <div id="servers" class="list"></div>
+        <div id="servers" class="list">
+          <div class="loader"></div>
+        </div>
       </div>
     </aside>
 
     <section class="content">
       <div class="content-header">
-        <h2 id="serverTitle">Select a server</h2>
-        <div>
-          <button id="newCmdBtn" class="btn" disabled>New Command</button>
-        </div>
+        <h2 id="serverTitle">Select a server to manage</h2>
+        <button id="newCmdBtn" class="btn" disabled>+ New Command</button>
       </div>
 
       <div id="commands" class="grid"></div>
