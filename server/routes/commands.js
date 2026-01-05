@@ -68,7 +68,7 @@ router.get("/:serverId",  ensureFreshToken, authServer, async (req, res) => {
 router.post("/:serverId",  ensureFreshToken, authServer, async (req, res) => {
   try {
     const serverId = req.params.serverId;
-    const { name, description, conditions } = req.body;
+    const { name, description, conditions, reward } = req.body;
 
     if (!name || typeof name !== "string") {
       return res.status(400).send({ success: false, error: "Missing or invalid name" });
@@ -79,6 +79,7 @@ router.post("/:serverId",  ensureFreshToken, authServer, async (req, res) => {
     const payload = {};
     if (description !== undefined) payload.description = description;
     if (cleanedConditions !== undefined) payload.conditions = cleanedConditions;
+    if (reward !== undefined) payload.reward = reward;
 
     await db
       .collection("servers")
@@ -98,7 +99,7 @@ router.post("/:serverId",  ensureFreshToken, authServer, async (req, res) => {
 router.put("/:serverId/:commandName",  ensureFreshToken, authServer, async (req, res) => {
   try {
     const { serverId, commandName } = req.params;
-    const { description, conditions } = req.body;
+    const { description, conditions, reward } = req.body;
 
     const ref = db
       .collection("servers")
@@ -116,9 +117,11 @@ router.put("/:serverId/:commandName",  ensureFreshToken, authServer, async (req,
     
     const updateData = {};
     if (description !== undefined) updateData.description = description;
+    if (reward !== undefined) updateData.reward = reward;
     // only set conditions if cleaned has something
     if (cleanedConditions !== undefined) updateData.conditions = cleanedConditions;
-
+    
+    
     if (Object.keys(updateData).length === 0) {
       return res.status(400).send({ success: false, error: "Nothing to update" });
     }

@@ -27,6 +27,8 @@ import {
   intereactionCreateHandler,
 } from './bot/commandHandler.js';
 
+const LOGGER_ENABLED = process.env.LOGGER === 'true';
+
 /* =========================
    Bootstrap
 ========================= */
@@ -43,7 +45,11 @@ async function start() {
       startWebServer();
     }
   } catch (err) {
-    logger.fatal(err, 'Failed to start application');
+    if (LOGGER_ENABLED) {
+      logger.fatal(err, 'Failed to start application');
+    } else {
+      console.error(err);
+    }
     process.exit(1);
   }
 }
@@ -66,10 +72,16 @@ async function startBot() {
   } = process.env;
 
   client.once('clientReady', () => {
-    logger.info(
-      { user: client.user.tag },
-      'Discord bot connected'
-    );
+    if (LOGGER_ENABLED) {
+      logger.info(
+        { user: client.user.tag },
+        'Discord bot connected'
+      );
+    } else {
+      console.log(
+        `Discord bot connected as ${client.user.tag}`
+      );
+    }
   });
 
   await loadCommands(client);
@@ -86,7 +98,7 @@ async function startBot() {
     try {
       await intereactionCreateHandler(interaction, drafts);
     } catch (err) {
-      logger.error(err, 'Interaction handler failed');
+      console.error(err);
     }
   });
 
@@ -107,13 +119,16 @@ function startWebServer() {
   app.use((req, res, next) => {
     const start = Date.now();
     res.on('finish', () => {
-      logger.info({
-        method: req.method,
-        path: req.originalUrl,
-        status: res.statusCode,
-        durationMs: Date.now() - start,
-        ip: req.ip,
-      });
+      if (LOGGER_ENABLED) {
+        logger.info({
+          method: req.method,
+          path: req.originalUrl,
+          status: res.statusCode,
+          durationMs: Date.now() - start,
+          ip: req.ip,
+        });
+      }
+
     });
     next();
   });
@@ -148,14 +163,19 @@ function startWebServer() {
 
   // Error handler (last)
   app.use((err, req, res, _next) => {
-    logger.error(err, 'Unhandled request error');
+    if (LOGGER_ENABLED) {
+      logger.error(err, 'Unhandled request error');
+    } else {
+      console.error(err);
+    }
     res.status(500).json({ error: 'Internal server error' });
   });
 
   app.listen(config.port, () => {
-    logger.info(
-      { port: config.port, env: config.env },
-      'Web server listening'
-    );
+    if (LOGGER_ENABLED) {
+      logger.info({ port: config.port }, 'Web server listening');
+    } else {
+      console.log(`Web server listening on port ${config.port}`);
+    }
   });
 }

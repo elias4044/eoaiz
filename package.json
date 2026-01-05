@@ -1,6 +1,6 @@
 {
   "name": "eoaiz",
-  "version": "0.5.0",
+  "version": "1.0.0",
   "description": "",
   "homepage": "https://github.com/elias4044/eoaiz#readme",
   "bugs": {
@@ -15,7 +15,8 @@
   "type": "module",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev": "node index.js",
+    "start": "node index.js"
   },
   "dependencies": {
     "cookie-parser": "^1.4.7",

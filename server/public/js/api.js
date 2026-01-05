@@ -21,6 +21,7 @@ export async function apiGet(path) {
 
   if (res.status === 401) {
     showToast("Not logged in", true);
+    window.location.href = "/login";
   }
 
   return res;
