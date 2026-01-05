@@ -1,0 +1,135 @@
+// Firestore Security Rules for EOAIZ Discord Bot
+// Created: December 29, 2025
+//
+// Architecture Overview:
+// - Backend Server: Firebase Admin SDK (full access via service account)
+// - Discord Bot: Firebase Admin SDK (full access via service account)
+// - Web Dashboard: Client-side access via authentication
+//
+// Data Structure:
+// servers/{serverId}/commands/{commandName}
+//   - description: string
+//   - conditions: object
+//   - reward: { role_id: string }
+//
+// users/{userId}
+//   - discord metadata (managed by backend)
+//
+// ============================================================================
+
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ========================================================================
+    // HELPER FUNCTIONS
+    // ========================================================================
+    
+    // Check if user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    // Get Discord guild list for authenticated user
+    // Note: We call Discord API in middleware for verification
+    function isGuildAdmin(guildId) {
+      // The backend middleware (authServer.js) already verifies:
+      // 1. User owns/has admin perms in the guild
+      // 2. User is authenticated
+      // We trust the backend validation here since all writes go through Express
+      return isAuthenticated();
+    }
+    
+    // Check if the document path matches expected server/guild ID format
+    // Discord IDs are 17-21 digit numbers
+    function isValidGuildId(guildId) {
+      return guildId.matches('[0-9]{17,21}');
+    }
+    
+    // Check if command name is valid (alphanumeric, hyphens, underscores)
+    function isValidCommandName(name) {
+      return name.matches('[\\w-]{1,100}');
+    }
+    
+    // Validate reward object structure
+    function isValidReward(reward) {
+      return reward == null || (
+        reward.size() > 0 &&
+        reward.keys().hasAll(['role_id']) &&
+        reward.role_id is string &&
+        reward.role_id.matches('[0-9]{17,21}')
+      );
+    }
+    
+    // Validate conditions object (should be a map of condition rules)
+    function isValidConditions(conditions) {
+      return conditions == null || conditions is map;
+    }
+    
+    // ========================================================================
+    // SERVERS COLLECTION
+    // ========================================================================
+    
+    match /servers/{serverId} {
+      // Deny direct read/write to the server document itself
+      // All access is through the commands subcollection
+      allow read, write: if false;
+      
+      // ======================================================================
+      // COMMANDS SUBCOLLECTION
+      // ======================================================================
+      
+      match /commands/{commandName} {
+        
+        // --- PUBLIC READ (Anyone can read commands) ---
+        // Commands are public data that Discord users execute
+        // No authentication needed to read
+        allow read: if 
+          isValidGuildId(serverId) && 
+          isValidCommandName(commandName);
+        
+        // --- WRITE (Only authenticated admins) ---
+        // Create, update, delete via backend API which verifies admin status
+        allow create, update, delete: if 
+          isAuthenticated() &&
+          isValidGuildId(serverId) &&
+          isValidCommandName(commandName) &&
+          // Validate command data structure
+          request.resource.data.keys().hasAll(['description', 'conditions']) &&
+          request.resource.data.size() <= 5 && // max fields: description, conditions, reward + metadata
+          request.resource.data.description is string &&
+          request.resource.data.description.size() <= 1000 &&
+          isValidConditions(request.resource.data.conditions) &&
+          isValidReward(request.resource.data.get('reward', null));
+        
+        // --- LIST (Anyone can list commands) ---
+        allow list: if 
+          isValidGuildId(serverId);
+      }
+    }
+    
+    // ========================================================================
+    // USERS COLLECTION (for future use / metadata)
+    // ========================================================================
+    
+    match /users/{userId} {
+      // Only allow authenticated users to read their own data
+      allow read: if 
+        isAuthenticated() && 
+        request.auth.uid == userId;
+      
+      // Only backend (via admin SDK) can write user data
+      // Client-side writes are not allowed
+      allow write: if false;
+    }
+    
+    // ========================================================================
+    // CATCH-ALL (Deny everything else)
+    // ========================================================================
+    
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

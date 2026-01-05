@@ -187,6 +187,7 @@ function showCommandModal({ mode = "create", command = null } = {}) {
   const name = command?.id || "";
   const description = command?.description || "";
   const conditions = command?.conditions ? JSON.stringify(command.conditions, null, 2) : "{}";
+  const reward = command?.reward || null;
 
   const html = `
     <div style="margin-bottom:24px;border-bottom:1px solid var(--border);padding-bottom:16px;">
@@ -210,6 +211,18 @@ function showCommandModal({ mode = "create", command = null } = {}) {
       <input id="cmd_desc" type="text" placeholder="What does this command do?" value="${escapeHtml(description)}" />
       <div class="cond-field-hint" style="margin-top:4px;">Optional brief description of the command's purpose</div>
     </div></div>
+
+    <div style="margin-bottom:16px;">
+      <label class="title">Reward (Optional)</label>
+      <div style="display:flex;gap:10px;align-items:flex-end;">
+        <div style="flex:1;">
+          <label style="font-size:13px;color:var(--text-secondary);margin-bottom:4px;display:block;">Role ID</label>
+          <input id="cmd_reward_role" type="text" placeholder="Enter role ID to award on success" value="${reward?.role_id ? escapeHtml(reward.role_id) : ""}" />
+          <div class="cond-field-hint" style="margin-top:4px;">Optional: Award this role when user meets all conditions</div>
+        </div>
+        ${reward ? `<button class="btn btn-danger small" id="removeRewardBtn" style="white-space:nowrap;">Remove</button>` : ""}
+      </div>
+    </div>
 
     <div style="margin-bottom:16px;">
       <label class="title">Conditions</label>
@@ -238,6 +251,15 @@ function showCommandModal({ mode = "create", command = null } = {}) {
 
   document.getElementById("closeModal").addEventListener("click", hideModal);
   
+  // Handle remove reward button if it exists
+  const removeRewardBtn = document.getElementById("removeRewardBtn");
+  if (removeRewardBtn) {
+    removeRewardBtn.addEventListener("click", () => {
+      document.getElementById("cmd_reward_role").value = "";
+      removeRewardBtn.style.display = "none";
+    });
+  }
+  
   document.getElementById("pasteSample").addEventListener("click", () => {
     document.querySelector("details").open = true;
     document.getElementById("cmd_conditions").value = JSON.stringify({
@@ -258,6 +280,7 @@ function showCommandModal({ mode = "create", command = null } = {}) {
   document.getElementById("saveCmd").addEventListener("click", async () => {
     const nameVal = document.getElementById("cmd_name").value.trim();
     const descVal = document.getElementById("cmd_desc").value.trim();
+    const rewardRoleId = document.getElementById("cmd_reward_role").value.trim();
 
     // Validation
     if (!nameVal) {
@@ -283,7 +306,19 @@ function showCommandModal({ mode = "create", command = null } = {}) {
       condVal = readConditionEditor(editor, conditionsSchema);
     }
 
-    const ok = await saveCommand({ name: nameVal, description: descVal, conditions: condVal }, mode, name);
+    // Build payload
+    const payload = { 
+      name: nameVal, 
+      description: descVal, 
+      conditions: condVal 
+    };
+
+    // Add reward if role ID is provided
+    if (rewardRoleId) {
+      payload.reward = { role_id: rewardRoleId };
+    }
+
+    const ok = await saveCommand(payload, mode, name);
     if (ok) {
       hideModal();
       showToast(mode === "create" ? "Command created successfully" : "Command saved successfully");
@@ -300,10 +335,10 @@ function showImportModal() {
     </div>
 
     <label style="display:block;margin-bottom:8px;">JSON Array</label>
-    <textarea id="importArea" placeholder='[{"name":"command1","description":"Description","conditions":{}}]'></textarea>
+    <textarea id="importArea" placeholder='[{"name":"command1","description":"Description","conditions":{},"reward":{"role_id":"123456789"}}]'></textarea>
 
     <div style="color:var(--text-secondary);font-size:12px;margin-top:8px;padding:10px;background:rgba(88,101,242,0.05);border-radius:var(--radius);border-left:3px solid var(--accent);">
-      <strong>Format:</strong> Array of objects with <code style="background:rgba(0,0,0,0.2);padding:2px 4px;border-radius:2px;">{name, description, conditions}</code>
+      <strong>Format:</strong> Array of objects with <code style="background:rgba(0,0,0,0.2);padding:2px 4px;border-radius:2px;">{name, description, conditions, reward}</code>
     </div>
 
     <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px;">
@@ -349,6 +384,11 @@ function showImportModal() {
         description: cmd.description || "", 
         conditions: cmd.conditions || {} 
       };
+      
+      // Include reward if provided
+      if (cmd.reward && cmd.reward.role_id) {
+        payload.reward = cmd.reward;
+      }
       
       const res = await apiPost(`/commands/${currentServer.id}`, payload);
       if (res.ok) {

@@ -3,7 +3,7 @@ import { getCommands } from "../functions/commands.js";
 
 export const data = new SlashCommandBuilder()
     .setName("list")
-    .setDescription("Show all custom commands that can be run with /run.");
+    .setDescription("Show all custom commands that can be run.");
 
 export async function execute(interaction) {
     const result = await getCommands(interaction.guildId);
@@ -19,7 +19,7 @@ export async function execute(interaction) {
     const embed = new EmbedBuilder()
         .setTitle("Custom Server Commands")
         .setColor("#5865F2")
-        .setDescription("Here's everything you can run with `/run <command>`:")
+        .setDescription("Here's everything you can run with `/quickrun <command>`:")
         .setFooter({ text: `Total: ${cmds.length}` });
 
     embed.addFields(
