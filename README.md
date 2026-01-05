@@ -3,7 +3,7 @@
 <img src="/server/public/assets/icon.svg" alt="Logo" width="100px"/>
 
 # EOAIZ - Dynamic Discord Bot
-[place url here when ready](url)
+[https://eoaiz.elias4044.com](https://eoaiz.elias4044.com)
 </div>
 
   
@@ -89,6 +89,8 @@
 
 ### 🌐 Web Dashboard
 
+- Full docker support
+
 - Beautiful, responsive web interface
 
 - User authentication with OAuth2
@@ -129,7 +131,6 @@
 
 - Performance monitoring
 
-  
 
 ---
 
@@ -241,7 +242,7 @@ npm start
 
   
 
-The bot will connect to Discord and the web server will start on the configured port.
+The bot will connect to Discord and the web server will start on the configured port (default 5170).
 
   
 
@@ -353,7 +354,7 @@ Then select from a beautiful dropdown menu!
 
 |  `ENABLE_WEB_SERVER`  | ❌ | Enable web dashboard (default: true) |
 
-|  `PORT`  | ❌ | Web server port (default: 3000) |
+|  `PORT`  | ❌ | Web server port (default: 5170) |
 
 |  `ORIGIN`  | ❌ | CORS origin for web requests |
 

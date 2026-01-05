@@ -10,21 +10,11 @@ export async function registerCommands(clientId, guildId, token) {
     const commands = [];
 
     for (const file of commandFiles) {
-        // 1. Create the absolute file path
-        const filePath = path.join(commandsPath, file); 
-
-        // 2. Convert the file path to a valid file:// URL
-        const fileUrl = pathToFileURL(filePath).href; 
-
-        // 3. Import using the URL
+        const filePath = path.join(commandsPath, file);
+        const fileUrl = pathToFileURL(filePath).href;
         const command = await import(fileUrl);
 
-        // And thats magic baby WOOH
-        
-        if (!command.data) {
-            console.warn(`Skipping ${file}, no "data" export.`);
-            continue;
-        }
+        if (!command.data) continue;
         commands.push(command.data.toJSON());
     }
 
@@ -33,13 +23,20 @@ export async function registerCommands(clientId, guildId, token) {
     try {
         console.log("Registering commands...");
 
-        // Guild only for faster updates
-        await rest.put(
-            Routes.applicationGuildCommands(clientId, guildId, guildId),
-            { body: commands }
-        );
+        if (process.env.NODE_ENV === "production") {
+            await rest.put(
+                Routes.applicationCommands(clientId),
+                { body: commands }
+            );
+            console.log("Registered GLOBAL commands");
+        } else {
+            await rest.put(
+                Routes.applicationGuildCommands(clientId, guildId),
+                { body: commands }
+            );
+            console.log("Registered GUILD commands");
+        }
 
-        console.log("Commands registered!");
     } catch (err) {
         console.error("Failed to register commands:", err);
     }
