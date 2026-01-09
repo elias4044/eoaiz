@@ -9,7 +9,7 @@ export const data = new SlashCommandBuilder()
 
 const button = new ButtonBuilder()
     .setLabel('Visit the Dashboard')
-    .setURL('http://localhost:3000')
+    .setURL('https://eoaiz.elias4044.com/dashboard')
     .setStyle(ButtonStyle.Link);
 const row = new ActionRowBuilder().addComponents(button);
 
